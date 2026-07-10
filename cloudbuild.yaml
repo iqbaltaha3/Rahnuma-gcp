@@ -1,0 +1,61 @@
+# Cloud Build pipeline: build the backend image, push it to Artifact Registry,
+# deploy to Cloud Run. Connect this repo to a Cloud Build trigger (push to
+# main) pointing at this file.
+#
+# One-time setup before the first trigger run:
+#   1. Create an Artifact Registry repo:
+#        gcloud artifacts repositories create routemind \
+#          --repository-format=docker --location=REGION
+#   2. Store the Groq and Tavily keys in Secret Manager:
+#        gcloud secrets create GROQ_API_KEY --replication-policy=automatic
+#        echo -n "your_key" | gcloud secrets versions add GROQ_API_KEY --data-file=-
+#        gcloud secrets create TAVILY_API_KEY --replication-policy=automatic
+#        echo -n "your_key" | gcloud secrets versions add TAVILY_API_KEY --data-file=-
+#   3. Grant the Cloud Build service account permission to deploy to Cloud Run
+#      and read the secret (roles/run.admin, roles/iam.serviceAccountUser,
+#      roles/secretmanager.secretAccessor).
+#   4. Set the substitution variables below (_REGION, _SERVICE, _REPO) to
+#      match your project, or override them in the trigger's settings.
+
+substitutions:
+  _REGION: us-central1
+  _REPO: routemind
+  _SERVICE: routemind-backend
+
+steps:
+  # Build the backend image
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:${SHORT_SHA}"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:latest"
+      - "backend"
+
+  # Push both tags
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "push"
+      - "--all-tags"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}"
+
+  # Deploy to Cloud Run
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    entrypoint: gcloud
+    args:
+      - "run"
+      - "deploy"
+      - "${_SERVICE}"
+      - "--image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:${SHORT_SHA}"
+      - "--region=${_REGION}"
+      - "--platform=managed"
+      - "--allow-unauthenticated"
+      - "--set-secrets=GROQ_API_KEY=GROQ_API_KEY:latest,TAVILY_API_KEY=TAVILY_API_KEY:latest"
+
+images:
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:${SHORT_SHA}"
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:latest"
+
+options:
+  logging: CLOUD_LOGGING_ONLY

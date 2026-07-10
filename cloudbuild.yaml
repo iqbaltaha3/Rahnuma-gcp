@@ -18,9 +18,9 @@
 #      match your project, or override them in the trigger's settings.
 
 substitutions:
-  _REGION: us-central1
-  _REPO: routemind
-  _SERVICE: routemind-backend
+  _REGION: asia-south1
+  _REPO: rahnuma
+  _SERVICE: rahnuma-backend
 
 steps:
   # Build the backend image

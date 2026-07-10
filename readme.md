@@ -93,7 +93,7 @@ resolve correctly once that folder is your current directory. Don't run
 these from the project root.
 
 **1. Backend**
-```bash
+```bash....
 cd backend
 pip install -r requirements.txt
 export GROQ_API_KEY=*****

@@ -37,7 +37,7 @@ MAX_SEGMENT_KM = 5.0
 # ------------------------------
 POI_SAMPLE_SPACING_KM = 2.0
 POI_MAX_SAMPLES = 25
-POI_ASSIGN_RADIUS_KM = 1.0
+POI_ASSIGN_RADIUS_KM = 0.2
 
 POI_TAG_QUERIES = [
     ("amenity", ".*"),
@@ -87,7 +87,7 @@ ROAD_CLASS_MAP = {
 # ------------------------------
 # Tier 1: if OSRM returns fewer than this many routes, force a genuinely
 # different one by excluding motorways/trunk roads.
-MIN_ROUTES_GUARANTEED = 2
+MIN_ROUTES_GUARANTEED = 3
 FALLBACK_EXCLUDE = "motorway"
 
 # Tier 2: LLM-classified intents and the OSRM strategy each maps to.

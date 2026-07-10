@@ -7,7 +7,7 @@ import os
 import requests
 import json
 
-BACKEND_URL = os.environ.get("ROUTEMIND_BACKEND_URL", "http://localhost:8000")
+BACKEND_URL = os.environ.get("ROUTEMIND_BACKEND_URL", "https://rahnuma-backend-462054131229.asia-south1.run.app")
 
 
 def plan_route(query: str) -> dict:
